@@ -6,7 +6,7 @@ Manage Mubu documents, edit nodes, and export content from your terminal.
 
 Forked from [liuboacean/mubu-integration](https://github.com/liuboacean/mubu-integration). Retains document management and import/export tools, adding node editing and desktop-session reuse.
 
-**Project version: `1.4.0` (not yet released)** · [Published releases](https://github.com/0xTotoroX/mubu-cli/releases). This page lists only already released features.
+**Stable version: `v1.4.0`** · [Release notes](https://github.com/0xTotoroX/mubu-cli/releases/tag/v1.4.0)
 
 ## Feature comparison
 
@@ -43,11 +43,12 @@ python3 -m venv .venv
 
 ## Usage notes
 
+- `v1.4.0` adds JSON subtree import, node images, and document attachments.
 - Uses unofficial Mubu APIs, not official MCP. No multi-user editing or automatic two-way sync.
 - Node writes default to preview. Plain `node-update --text` replaces the selected field with plain text; avoid concurrent edits in other clients.
 - Desktop-session reuse was verified with macOS App Store Mubu. Windows/Linux have not been live-verified.
 
-[Node editing](https://github.com/0xTotoroX/mubu-cli/blob/totoro-v1.4.0-alpha.1/docs/node-editing.md) · [Release notes](https://github.com/0xTotoroX/mubu-cli/releases/tag/totoro-v1.4.0-alpha.1)
+[Node editing](../docs/node-editing.md) · [Agent usage](../docs/agent-usage.md) · [Images and attachments](../docs/media.md)
 
 ## Credits and upstream documentation
 

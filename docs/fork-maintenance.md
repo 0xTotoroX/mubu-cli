@@ -1,6 +1,6 @@
 # Fork 状态、后续计划与上游同步
 
-本项目是 `0xTotoroX/mubu-cli`，上游为 `liuboacean/mubu-integration`。第一批节点功能基于上游 v1.3.16 后的 `f2f0e53`，面向个人串行编辑。当前项目版本为 `1.4.0`，尚未发布；历史发布记录保留原样。
+本项目是 `0xTotoroX/mubu-cli`，上游为 `liuboacean/mubu-integration`。第一批节点功能基于上游 v1.3.16 后的 `f2f0e53`，面向个人串行编辑。当前项目版本为 `1.4.0`。
 
 ## 已发布功能
 
@@ -12,7 +12,7 @@
 
 上游旧功能通过回归测试，不表示本 fork 已把每条旧命令重新实机验收。
 
-## 1.4.0 新增功能（待发布）
+## 1.4.0 新增功能
 
 - 分支/深度读取、祖先路径、原始 HTML、顶层新增及子树移动/排序。
 - 保留格式的唯一片段替换、追加文本和超链接；不支持任意富文本样式编辑。
@@ -34,32 +34,30 @@
 
 ## 分支和版本职责
 
-- `origin/main`：本 fork 的主线，保留自身功能和已发布历史。
+- `origin/main`：由 LoreLab 中的 `modules/mubu-cli` 单向生成，保留独立仓库的功能与历史。
 - `upstream/main`：本地跟踪上游状态的远端引用，`fetch` 只更新引用，不改本 fork 主线。
-- `codex/*`：功能或维护分支；完成验证后合入本 fork 的 `main`。
-- 本 Fork 采用直接编号：当前 `1.4.0`，下一版 `1.4.1`；后续按自身发布节奏递增，不再使用 alpha/beta 后缀。
-- Fork 发布标签继续使用 `totoro-v<版本>`，例如 `totoro-v1.4.0`，与上游标签区分。已发布的 `totoro-v1.4.0-alpha.1` 和上游原标签保留，不改写。
-- 合入上游代码不要求立即改号或发布；准备交付新版本时更新版本字段和变更说明。上游基线单独记录，不沿用上游标签发布 Fork 产物。
-- 包版本表示本 fork 的版本，上游基线另行记录。版本号相同不代表两个仓库的功能相同。
+- `codex/*`：用于功能或上游合并审查，验收后的改动带回 LoreLab 主源。
+- 本 fork 的正式标签用 `vX.Y.Z`，Release 标题用 `Mubu CLI vX.Y.Z`。发布时对齐 `scripts/mubu/__init__.py` 与 LoreLab 组件锁，回读同步提交后再打标签。历史预发布的标签仍为 `totoro-v1.4.0-alpha.1`。
+- 版本按本 fork 的发布节奏递增。合入上游代码时记录所用仓库和提交，等需要交付时再更新版本字段和变更说明。
 
 上游更新不会自动改变本 fork 或已发布源码包。默认没有定时同步、自动合并或自动发布。
 
 ## 同步上游
 
-先检查工作区与现有分支，已有变更必须保留。以下为工作区干净、主线已同步时的参考步骤：
+先检查工作区与现有分支。在干净的独立审查 checkout 中，以已同步的 `origin/main` 为起点：
 
 ```sh
 git fetch origin --no-tags
 git fetch upstream --no-tags
-git switch main
-git merge --ff-only origin/main
-git switch -c codex/upstream-sync-YYYYMMDD
+git switch -c codex/upstream-sync-YYYYMMDD origin/main
 git merge --no-ff upstream/main
 ```
 
+需要按上游标签定位时，用 `git ls-remote --tags upstream` 查出对应的提交，再核对该提交，或把指定标签获取到单独的本地引用。
+
 合并冲突逐项处理，保留本 fork 的节点模块、认证选择和版本标识；不要整文件“全部接受上游”。即使没有文本冲突，也要检查 API、认证、数据结构与重试语义的变化。
 
-验证环境中的依赖应来自合并后的 requirements；运行自动化测试及 lint，协议发生变化时在独立测试文档中实测节点读写，确认后再合入 `main` 并发布新的 fork 版本。
+验证环境中的依赖应来自合并后的 requirements。运行自动化测试及 lint，协议发生变化时在独立测试文档中实测节点读写。确认后将改动带回 LoreLab 的 `modules/mubu-cli`，从 LoreLab 刷新组件锁、提交并同步。
 
 ```sh
 PYTHONPATH=scripts .venv/bin/python -m pytest -q
