@@ -6,7 +6,7 @@
 
 本项目 Fork 自 [liuboacean/mubu-integration](https://github.com/liuboacean/mubu-integration)，保留原有文档管理和导入导出能力，新增节点编辑和桌面登录复用。
 
-**项目版本：`1.4.0`（待发布）** · [已发布版本](https://github.com/0xTotoroX/mubu-cli/releases)。本页仅列已发布的功能。
+**正式版 `v1.4.0`** · [版本说明](https://github.com/0xTotoroX/mubu-cli/releases/tag/v1.4.0)
 
 ## 功能对比
 
@@ -43,11 +43,12 @@ python3 -m venv .venv
 
 ## 使用说明
 
+- `v1.4.0` 新增 JSON 子树导入、节点图片与文档附件。
 - 本项目使用幕布非官方接口，不接入官方 MCP；不提供多人协作或自动双向同步。
 - 节点写入默认预览。普通 `node-update --text` 会将所选字段替换为纯文本；不要同时在其他客户端编辑目标文档。
 - 桌面登录复用已在 macOS App Store 版验证；Windows/Linux 尚未实机验收。
 
-[节点编辑用法](https://github.com/0xTotoroX/mubu-cli/blob/totoro-v1.4.0-alpha.1/docs/node-editing.md) · [版本说明](https://github.com/0xTotoroX/mubu-cli/releases/tag/totoro-v1.4.0-alpha.1)
+[节点编辑用法](../docs/node-editing.md) · [Agent 调用](../docs/agent-usage.md) · [图片与附件](../docs/media.md)
 
 ## 来源与上游文档
 

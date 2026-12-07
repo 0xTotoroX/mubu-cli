@@ -1,4 +1,4 @@
-# Agent 调用约定（1.4.0，待发布）
+# Agent 调用约定（1.4.0）
 
 面向 Agent 的入口仍是 `scripts/mubu_api.py`，统一在子命令前加 `--agent`。不需要安装全局短命令，也不需要 MCP。省略 `--agent` 时保留既有 CLI 的输出与交互行为。
 

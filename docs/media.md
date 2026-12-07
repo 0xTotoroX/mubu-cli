@@ -1,6 +1,6 @@
 # 图片、文档附件与认证检查（1.4.0）
 
-这些命令随 1.4.0 准备发布，尚未包含在既有发布包中。通过 `scripts/mubu_api.py` 运行；下文以已登录的桌面会话为例。命令默认 JSON 输出。
+这些命令从 1.4.0 起可用。通过 `scripts/mubu_api.py` 运行，下文以已登录的桌面会话为例。命令默认输出 JSON。
 
 Agent 调用请加 `--agent`；遇到不确定结果可用 `operation-status ID --verify` 只读核验，见 [Agent 调用约定](agent-usage.md)。
 
