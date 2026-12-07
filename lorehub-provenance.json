@@ -70,7 +70,7 @@
   },
   "sync": {
     "schema_version": 1,
-    "source_commit": "18bbdfa60d359eda9d19a1577137b18381534b5f",
+    "source_commit": "f68919f4a86a33609ae57263d9f3fbf17e4a8549",
     "source_path": "modules/mubu-cli",
     "modes": {
       ".github/README.md": "100644",
