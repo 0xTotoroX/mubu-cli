@@ -131,6 +131,36 @@ def test_agent_write_never_retries_or_reauthenticates(monkeypatch, failure):
     client.login.assert_not_called()
 
 
+def test_search_stops_after_nested_match_reaches_limit():
+    client = MubuClient.__new__(MubuClient)
+    client.get_list = Mock(side_effect=[
+        {"folders": [{"id": "a", "name": "first"}, {"id": "b", "name": "match"}]},
+        {"docs": [{"id": "doc", "name": "match"}]},
+    ])
+    result = client.search("match", limit=1)
+    assert result["truncated"] and [item["id"] for item in result["results"]] == ["doc"]
+
+
+def test_export_keeps_both_names_and_skips_cycles(tmp_path):
+    client = MubuClient.__new__(MubuClient)
+    client.get_list = Mock(return_value={
+        "docs": [{"id": "a", "name": "x/y"}, {"id": "b", "name": "x:y"}],
+        "folders": [{"id": "0", "name": "root"}],
+    })
+    client.get_doc = lambda doc_id: {"text": doc_id}
+    stats = client.export_tree(output_dir=str(tmp_path))
+    assert stats["docs"] == 2 and stats["folders"] == 0 and not stats["truncated"]
+    assert {path.read_text(encoding="utf-8").strip() for path in tmp_path.glob("*.md")} == {"# a", "# b"}
+
+
+def test_purge_preserves_concurrent_trash_changes():
+    client = MubuClient.__new__(MubuClient)
+    client.trash_item("a", "doc")
+    client.delete_doc = lambda item_id: client.trash_item("b", "doc")
+    client.purge_item("a")
+    assert [item["id"] for item in client.list_trash()] == ["b"]
+
+
 def test_export_depth_and_search_failure_are_explicit(tmp_path, monkeypatch):
     client = MubuClient.__new__(MubuClient)
     client.get_list = Mock(return_value={'folders': [{'id': 'child', 'name': 'child'}], 'docs': []})

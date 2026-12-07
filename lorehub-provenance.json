@@ -5,7 +5,7 @@
   "recorded_revision": "bfa8bb6bc62d6b0ec9083e24694583539d0eaa74",
   "revision_role": "import_source",
   "version": "1.4.0+bfa8bb6",
-  "tree_sha256": "5c912e0fce95dbdd688074c4159ff0e7bfe3f23d07c0b6a8a2b488c31167ff22",
+  "tree_sha256": "df155cf46b5ac254dcfa3e32564d5f51ad02d7b3658241a9681bcc966c24c82c",
   "skill": {
     "name": "mubu-integration",
     "path": "."
@@ -46,7 +46,7 @@
     "scripts/mubu/__init__.py": "0c8a4995fc627b29f27d485dab6d92e2f7e798d25b11746811bb2e84cd74ccfd",
     "scripts/mubu/agent_cli.py": "ce0fe939c3033a99d79bbe5d30ef8ca01d4f288d00fda02f35f7d977f9c5d716",
     "scripts/mubu/cli.py": "f3954b70eb70cc2a655289798bc94d497680783cd2ef171c71103b6d047c6276",
-    "scripts/mubu/client.py": "d4e588c8a51977b2043baf87ed25aaedd86a234b9b25a0386544d69aa2f87ac1",
+    "scripts/mubu/client.py": "c8536579a8d78eb8435e70b7a2af42aec020c0e9de8b05da7195ce3a59821866",
     "scripts/mubu/config.py": "5a23ea49668b68b1a927f3c55d8d4e8a67a1637e09c3caf8098c93368ab41fdf",
     "scripts/mubu/convert.py": "09a9393a58c8393e4235611c817b2023528fc42de94241fb8f328b9444805570",
     "scripts/mubu/desktop.py": "b432f240bd5ebc8374c87da08da0a0e545672fc0756db197104a54af951a8fc0",
@@ -60,7 +60,7 @@
     "scripts/mubu/rich_text.py": "d2abeb9ed53bff9974241d33b69026ea42eb3076f124c1eef24c8e12b4ecaf2b",
     "scripts/mubu_api.py": "cd0935b458cfb3fda12e4af4f1f86e9637952a614845273705a942948aa46129",
     "tests/conftest.py": "7f8e6ba644e5aa74d49a407a3450f75d2410047e59bfc09aa9b1819569a3b44c",
-    "tests/test_agent_cli.py": "05fa1ab65f7e40b858a1204afee24f6d7713f13aecaa2b715b86450bb006f1bb",
+    "tests/test_agent_cli.py": "2b219b3188ee4682868afefff9d7d62d5ee0990ae8d12d3e6a7d79a61eeb5756",
     "tests/test_desktop_access.py": "a8425396b1523eb4ca494a671d546890d1ba74ad9ebc580608d5a39b9872e3b3",
     "tests/test_media.py": "580b224eae255be691b3621e3de5c8186587331b5ce3187b1aa653178524e8f2",
     "tests/test_mubu_api.py": "39e927d7154638dfbd3aa13d58c93f70259c70a2fad5bbeeae1ce1a77f425f7e",
@@ -70,7 +70,7 @@
   },
   "sync": {
     "schema_version": 1,
-    "source_commit": "fdb078d08076ce35abc9ba4382e711c732501074",
+    "source_commit": "6c9ebaa1f1429879dc15a98a5446fb50dd5208ee",
     "source_path": "modules/mubu-cli",
     "modes": {
       ".github/README.md": "100644",

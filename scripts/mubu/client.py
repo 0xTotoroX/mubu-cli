@@ -558,33 +558,39 @@ class MubuClient:
     def _save_trash(self, trash: Dict) -> None:
         """原子写回收站快照：tmp → replace → chmod 600，整体置于文件锁内。"""
         with _token_file_lock():
-            tmp = TRASH_FILE.parent / (TRASH_FILE.name + ".tmp")
-            tmp.write_text(json.dumps(trash, ensure_ascii=False, indent=2),
-                           encoding="utf-8")
-            os.replace(tmp, TRASH_FILE)
-            os.chmod(TRASH_FILE, TOKEN_FILE_MODE)
+            self._write_trash_locked(trash)
+
+    def _write_trash_locked(self, trash: Dict) -> None:
+        """调用方持有文件锁，读、修改和写回共享同一次加锁。"""
+        tmp = TRASH_FILE.parent / (TRASH_FILE.name + ".tmp")
+        tmp.write_text(json.dumps(trash, ensure_ascii=False, indent=2),
+                       encoding="utf-8")
+        os.replace(tmp, TRASH_FILE)
+        os.chmod(TRASH_FILE, TOKEN_FILE_MODE)
 
     def trash_item(self, item_id: str, item_type: str,
                    name: str = "", parent_id: str = "0") -> None:
         """软删除：把项标记进本地回收站，零服务端调用（云端仍在）。"""
-        trash = self._load_trash()
-        trash[item_id] = {
-            "id": item_id,
-            "type": item_type,
-            "name": name,
-            "parent_id": parent_id,
-            "deleted_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
-        }
-        self._save_trash(trash)
+        with _token_file_lock():
+            trash = self._load_trash()
+            trash[item_id] = {
+                "id": item_id,
+                "type": item_type,
+                "name": name,
+                "parent_id": parent_id,
+                "deleted_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+            }
+            self._write_trash_locked(trash)
 
     def restore_item(self, item_id: str) -> bool:
         """恢复：仅移除本地标记，零服务端调用。成功返回 True，未找到返回 False。"""
-        trash = self._load_trash()
-        if item_id in trash:
+        with _token_file_lock():
+            trash = self._load_trash()
+            if item_id not in trash:
+                return False
             trash.pop(item_id)
-            self._save_trash(trash)
+            self._write_trash_locked(trash)
             return True
-        return False
 
     def purge_item(self, item_id: str, item_type: Optional[str] = None) -> None:
         """彻底删除：唯一不可逆操作。
@@ -608,9 +614,13 @@ class MubuClient:
             self.delete_doc(item_id)
         else:
             self.delete_folder(item_id)
-        if item_id in trash:
-            trash.pop(item_id)
-            self._save_trash(trash)
+        # 网络请求期间其它进程可以编辑回收站。只移除本次删除所依据的记录。
+        if item is not None:
+            with _token_file_lock():
+                current = self._load_trash()
+                if current.get(item_id) == item:
+                    current.pop(item_id)
+                    self._write_trash_locked(current)
 
     def list_trash(self) -> List[Dict]:
         """列出回收站中所有已软删除的项（元数据快照）。"""
@@ -675,6 +685,8 @@ class MubuClient:
         output_path.mkdir(parents=True, exist_ok=True)
         stats = {"docs": 0, "folders": 0, "errors": 0, "truncated": False, "failures": []}
 
+        visited = {root_folder_id}
+
         def walk(folder_id: str, current_dir: Path, depth: int) -> None:
             if depth > max_depth:
                 stats["truncated"] = True
@@ -688,24 +700,45 @@ class MubuClient:
                 return
             folders = data.get("folders", []) or []
             docs = data.get("documents") or data.get("docs") or []
+            used_names = set()
+
+            def export_path(name: str, suffix: str = "") -> Path:
+                stem = _safe_filename(name).rstrip(" .") or "untitled"
+                filename = stem + suffix
+                number = 2
+                while filename.casefold() in used_names:
+                    filename = f"{stem} ({number}){suffix}"
+                    number += 1
+                used_names.add(filename.casefold())
+                path = current_dir / filename
+                if path.is_symlink():
+                    raise MubuError("导出目标不能是符号链接")
+                return path
+
             for d in docs:
                 doc_id = d.get("id")
                 name = (d.get("name") or "untitled").strip()
                 try:
                     doc = self.get_doc(doc_id)
                     md = export_markdown(doc)
-                    safe_name = _safe_filename(name)
-                    (current_dir / f"{safe_name}.md").write_text(md, encoding="utf-8")
+                    export_path(name, ".md").write_text(md, encoding="utf-8")
                     stats["docs"] += 1
-                except MubuError as e:
+                except (MubuError, OSError) as e:
                     logger.warning("导出文档 %s 失败: %s", doc_id, "请求未完成" if getattr(self, "agent_mode", False) else e)
                     stats["errors"] += 1
                     stats["failures"].append({"type": "doc", "id": doc_id})
             for f in folders:
                 fid = f.get("id")
-                fname = (f.get("name") or "untitled").strip()
-                child_dir = current_dir / _safe_filename(fname)
-                child_dir.mkdir(parents=True, exist_ok=True)
+                if fid in visited:
+                    continue
+                visited.add(fid)
+                try:
+                    child_dir = export_path(f.get("name") or "untitled")
+                    child_dir.mkdir(parents=True, exist_ok=True)
+                except (MubuError, OSError):
+                    stats["errors"] += 1
+                    stats["failures"].append({"type": "folder", "id": fid})
+                    continue
                 stats["folders"] += 1
                 walk(fid, child_dir, depth + 1)
 
@@ -822,6 +855,8 @@ class MubuClient:
                         return
                 child_path = f"{path}/{name}" if path else name
                 walk(fid, child_path, depth + 1)
+                if truncated:
+                    return
 
         walk(root_folder_id, "", 0)
         return {
